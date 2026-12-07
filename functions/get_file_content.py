@@ -8,7 +8,7 @@ def get_file_content(working_directory: str, file_path: str) -> str:
         target_file = os.path.normpath(os.path.join(working_dir_abs, file_path))
 
         if os.path.commonpath([working_dir_abs, target_file]) != working_dir_abs:
-            return f'Error: Cannot open"{file_path}" as it is outside the permitted working directory'
+            return f'Error: Cannot open "{file_path}" as it is outside the permitted working directory'
         if not os.path.isfile(target_file):
             return f'Error: "{target_file}" is not a file.'
 
