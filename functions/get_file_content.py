@@ -10,7 +10,7 @@ def get_file_content(working_directory: str, file_path: str) -> str:
         if os.path.commonpath([working_dir_abs, target_file]) != working_dir_abs:
             return f'Error: Cannot open "{file_path}" as it is outside the permitted working directory'
         if not os.path.isfile(target_file):
-            return f'Error: "{target_file}" is not a file.'
+            return f'Error: "{file_path}" is not a file.'
 
         with open(target_file) as f:
             file_content = f.read(MAX_CHARS)
