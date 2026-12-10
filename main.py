@@ -1,10 +1,12 @@
 import argparse
 import os
+import sys
 
 from dotenv import load_dotenv
 from openai import OpenAI
 
 from call_function import available_functions, call_function
+from config import *
 from prompts import system_prompt
 
 
@@ -25,7 +27,19 @@ def main() -> None:
         {"role": "user", "content": args.user_prompt},
     ]
 
-    generate_content(client, messages, args.verbose)
+    for _ in range(MAX_ITERS):
+        try:
+            final_response = generate_content(client, messages, args.verbose)
+            if final_response:
+                print("Final response:")
+                print(final_response)
+                return
+        except Exception as e:
+            print(f"Error in generate_content: {e}")
+
+    print("Maximum interations reached")
+    sys.exit(1)
+
 
 
 
@@ -43,19 +57,22 @@ def generate_content(client: OpenAI, messages: list, verbose: bool):
         print("Response tokens:", response.usage.completion_tokens)
 
     message = response.choices[0].message
+    messages.append(message)
     if not message.tool_calls:
-        print("Response:")
-        print(message.content)
-        return
+        return message.content
 
     for tool_call in message.tool_calls:
         if tool_call.type != "function":
             continue
         result_message = call_function(tool_call)
+        messages.append(result_message)
         if result_message["content"] == "":
             raise RuntimeError(f"Empty function response for {tool_call.function.name}")
         if verbose:
             print(f"-> {result_message['content']}")
+
+    return None
+
 
 if __name__ == "__main__":
     main()
